@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f1">
+  <title>Fieldwork | Employee directory</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+    :root {
+      color-scheme: light;
+      --ink: #17231e;
+      --muted: #78827b;
+      --line: #e4e9e2;
+      --paper: #fff;
+      --canvas: #f3f5f1;
+      --green: #245c43;
+      --green-dark: #184531;
+      --lime: #d3ef84;
+      --red: #b94b3d;
+      --shadow: 0 24px 70px rgba(29, 51, 38, .11);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .auth-view {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(320px, .92fr) 1.08fr;
+      background: var(--paper);
+    }
+    .auth-aside {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      min-height: 100vh;
+      padding: 38px clamp(28px, 5vw, 76px) 34px;
+      color: #f7fbf6;
+      background: #245c43;
+    }
+    .auth-aside::before, .auth-aside::after { content: ''; position: absolute; pointer-events: none; }
+    .auth-aside::before {
+      width: 540px; height: 540px; right: -210px; bottom: -180px;
+      border: 1px solid rgba(220, 244, 202, .25); border-radius: 50%;
+      box-shadow: 0 0 0 46px rgba(220,244,202,.035), 0 0 0 92px rgba(220,244,202,.035), 0 0 0 138px rgba(220,244,202,.035);
+    }
+    .auth-aside::after {
+      width: 210px; height: 210px; top: 26%; left: -120px;
+      border: 1px solid rgba(220,244,202,.22); border-radius: 50%;
+    }
+    .brand { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; font: 800 17px 'Manrope', sans-serif; letter-spacing: 0; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--lime); color: var(--green-dark); }
+    .brand-mark svg { width: 19px; height: 19px; }
+    .aside-copy { position: relative; z-index: 1; max-width: 470px; margin: auto 0; padding: 56px 0; animation: rise .55s ease both; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; color: #d6e5d7; font: 500 11px 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 1.4px; }
+    .eyebrow::before { width: 20px; height: 1px; content: ''; background: var(--lime); }
+    .aside-copy h1 { max-width: 430px; margin: 0; font: 700 clamp(38px, 4.2vw, 60px)/1.07 'Manrope', sans-serif; letter-spacing: 0; }
+    .aside-copy p { max-width: 350px; margin: 22px 0 0; color: #d3e1d5; font-size: 15px; line-height: 1.75; }
+    .aside-foot { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 18px; color: #c4d6c8; font: 11px 'DM Mono', monospace; }
+    .auth-main { display: grid; place-items: center; padding: 48px 28px; background: radial-gradient(ellipse at 90% 9%, #edf2e8 0, transparent 37%), #fff; }
+    .auth-panel { width: min(100%, 410px); animation: rise .55s .06s ease both; }
+    .auth-mobile-brand { display: none; }
+    .auth-panel h2 { margin: 0; font: 700 30px 'Manrope', sans-serif; letter-spacing: 0; }
+    .auth-intro { margin: 9px 0 29px; color: var(--muted); font-size: 14px; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 25px; border-radius: 8px; background: #f0f3ef; }
+    .mode-switch button { min-height: 39px; border: 0; border-radius: 6px; color: #6f7a72; background: transparent; font-size: 13px; font-weight: 600; }
+    .mode-switch button[aria-selected="true"] { color: var(--ink); background: white; box-shadow: 0 1px 5px rgba(29,51,38,.10); }
+    .field { display: grid; gap: 8px; margin: 0 0 17px; }
+    .field label { color: #35423a; font-size: 12px; font-weight: 700; }
+    .field input, .searchbox input { width: 100%; min-width: 0; height: 46px; padding: 0 13px; border: 1px solid #dfe5df; border-radius: 6px; outline: 0; color: var(--ink); background: #fff; transition: border-color .16s, box-shadow .16s; }
+    .field input:focus, .searchbox input:focus { border-color: #6a9c7a; box-shadow: 0 0 0 3px rgba(74,133,91,.12); }
+    .field input::placeholder, .searchbox input::placeholder { color: #a4ada6; }
+    .primary-btn { display: flex; justify-content: center; align-items: center; gap: 9px; width: 100%; min-height: 46px; margin-top: 7px; border: 0; border-radius: 6px; color: #fff; background: var(--green); font-size: 13px; font-weight: 700; transition: background .16s, transform .16s; }
+    .primary-btn:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .primary-btn svg { width: 16px; height: 16px; }
+    .auth-note { margin: 17px 0 0; color: #8a948c; font-size: 11px; line-height: 1.6; text-align: center; }
+    .message { min-height: 18px; margin: 12px 0 0; color: var(--red); font-size: 12px; line-height: 1.5; }
+    .message.success { color: var(--green); }
+    .dashboard { min-height: 100vh; background: var(--canvas); }
+    .topbar { height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 clamp(20px, 5vw, 72px); border-bottom: 1px solid var(--line); background: rgba(255,255,255,.92); }
+    .topbar .brand { font-size: 16px; }
+    .topbar .brand-mark { width: 31px; height: 31px; }
+    .account { display: flex; align-items: center; gap: 13px; }
+    .account-name { display: flex; align-items: center; gap: 9px; color: #4a574e; font-size: 12px; font-weight: 600; }
+    .avatar { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: #245c43; background: #e2eddf; font: 700 11px 'Manrope', sans-serif; text-transform: uppercase; }
+    .text-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 11px; border: 1px solid var(--line); border-radius: 5px; color: #4d5a51; background: white; font-size: 11px; font-weight: 600; }
+    .text-btn:hover { border-color: #aab8ad; background: #fbfcfa; }
+    .text-btn svg { width: 14px; height: 14px; }
+    .content { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 50px 0 64px; animation: rise .42s ease both; }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin-bottom: 27px; }
+    .kicker { margin: 0 0 8px; color: #758279; font: 500 10px 'DM Mono', monospace; letter-spacing: 1.1px; text-transform: uppercase; }
+    .page-heading h1 { margin: 0; font: 700 31px 'Manrope', sans-serif; letter-spacing: 0; }
+    .page-heading p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .add-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 15px; border: 0; border-radius: 5px; color: #fff; background: var(--green); font-size: 12px; font-weight: 700; }
+    .add-btn:hover { background: var(--green-dark); }
+    .add-btn svg { width: 16px; height: 16px; }
+    .summary { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 17px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,255,255,.7); }
+    .summary-mark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 5px; color: var(--green); background: #e9f1e7; }
+    .summary-mark svg { width: 16px; height: 16px; }
+    .summary-text { color: #68756c; font-size: 12px; }
+    .summary-text strong { margin-right: 4px; color: var(--ink); font: 700 15px 'Manrope', sans-serif; }
+    .directory { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); overflow: hidden; }
+    .directory-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+    .directory-title { color: #27352c; font: 700 13px 'Manrope', sans-serif; }
+    .searchbox { position: relative; width: min(250px, 45%); }
+    .searchbox svg { position: absolute; top: 50%; left: 11px; width: 15px; height: 15px; color: #89958b; transform: translateY(-50%); pointer-events: none; }
+    .searchbox input { height: 36px; padding: 0 10px 0 34px; font-size: 11px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { height: 39px; padding: 0 16px; color: #859087; background: #fbfcfa; font: 500 9px 'DM Mono', monospace; letter-spacing: .8px; text-transform: uppercase; white-space: nowrap; }
+    td { height: 66px; padding: 8px 16px; border-top: 1px solid #edf0ec; color: #4d5a51; font-size: 12px; white-space: nowrap; }
+    .employee-name { display: flex; align-items: center; gap: 10px; color: #25342b; font-weight: 700; }
+    .employee-initial { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; color: #44674f; background: #e8eee5; font: 700 10px 'Manrope', sans-serif; text-transform: uppercase; }
+    .salary { color: #35473b; font: 500 11px 'DM Mono', monospace; }
+    .row-actions { display: flex; justify-content: flex-end; gap: 6px; }
+    .icon-btn { width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 5px; color: #728077; background: transparent; }
+    .icon-btn:hover { border-color: var(--line); color: var(--green); background: #f8faf7; }
+    .icon-btn.delete:hover { color: var(--red); background: #fff8f6; }
+    .icon-btn svg { width: 15px; height: 15px; }
+    .empty-state { padding: 48px 20px; color: #818d83; text-align: center; font-size: 12px; }
+    .empty-icon { width: 40px; height: 40px; display: grid; place-items: center; margin: 0 auto 12px; border: 1px solid var(--line); border-radius: 50%; color: var(--green); background: #f7f9f6; }
+    .empty-icon svg { width: 19px; height: 19px; }
+    .empty-state strong { display: block; margin-bottom: 5px; color: #344239; font: 700 13px 'Manrope', sans-serif; }
+    .empty-state span { display: block; }
+    .table-footer { min-height: 43px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-top: 1px solid var(--line); color: #859087; font: 10px 'DM Mono', monospace; }
+    .overlay { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: rgba(20,35,27,.42); animation: fade .15s ease both; }
+    .modal { width: min(100%, 470px); padding: 24px; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; background: white; box-shadow: var(--shadow); animation: rise .2s ease both; }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 21px; }
+    .modal-head h2 { margin: 0; font: 700 20px 'Manrope', sans-serif; }
+    .modal-head p { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+    .close-btn { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 5px; color: #6d786f; background: white; }
+    .close-btn svg { width: 15px; height: 15px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 13px; }
+    .form-grid .field { margin-bottom: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 8px; }
+    .modal-actions .text-btn, .modal-actions .add-btn { min-height: 39px; padding: 0 14px; }
+    .toast { position: fixed; z-index: 10; right: 24px; bottom: 24px; max-width: min(360px, calc(100% - 32px)); padding: 12px 16px; border: 1px solid #d9e8d8; border-radius: 6px; color: #245c43; background: #f5faf2; box-shadow: 0 8px 24px rgba(29,51,38,.12); font-size: 12px; animation: rise .2s ease both; }
+    .toast.error { border-color: #f0d7d2; color: #9c3d31; background: #fff7f5; }
+    .loading { color: #879188; }
+    [hidden] { display: none !important; }
+    @keyframes rise { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    @media (max-width: 760px) {
+      .auth-view { grid-template-columns: 1fr; }
+      .auth-aside { display: none; }
+      .auth-main { min-height: 100vh; align-items: start; padding: 30px 24px 45px; background: radial-gradient(ellipse at 80% 0, #edf2e8 0, transparent 35%), #fff; }
+      .auth-panel { margin: 12vh auto 0; }
+      .auth-mobile-brand { display: flex; margin-bottom: 42px; }
+      .auth-panel h2 { font-size: 27px; }
+      .content { width: min(100% - 32px, 1120px); padding-top: 34px; }
+      .topbar { height: 62px; padding: 0 16px; }
+      .page-heading { align-items: flex-start; }
+      .page-heading h1 { font-size: 27px; }
+      .page-heading p { max-width: 260px; line-height: 1.5; }
+      .add-btn { min-height: 39px; padding: 0 11px; font-size: 11px; }
+      .account-name span:not(.avatar) { display: none; }
+      .directory-head { min-height: 62px; padding: 10px 12px; }
+      th, td { padding-right: 12px; padding-left: 12px; }
+      .table-footer { padding: 0 12px; }
+    }
+    @media (max-width: 480px) {
+      .content { width: calc(100% - 24px); padding-top: 27px; }
+      .page-heading { gap: 9px; }
+      .page-heading h1 { font-size: 24px; }
+      .page-heading p { font-size: 11px; }
+      .add-btn { width: 39px; height: 39px; padding: 0; overflow: hidden; font-size: 0; gap: 0; }
+      .add-btn svg { flex: 0 0 auto; width: 18px; height: 18px; }
+      .directory-head { align-items: flex-start; flex-direction: column; }
+      .searchbox { width: 100%; }
+      .form-grid { grid-template-columns: 1fr; }
+      .modal { padding: 20px; }
+      .summary { min-height: 54px; }
+      .toast { right: 12px; bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="auth-view" id="authView">
+    <aside class="auth-aside">
+      <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9l8-5 8 5v10M8 19v-6h8v6M4 9l8 5 8-5"/></svg></span>fieldwork</div>
+      <div class="aside-copy">
+        <div class="eyebrow">People, in good order</div>
+        <h1>A clearer view of your team.</h1>
+        <p>Keep employee details together, make changes quickly, and get back to the work that matters.</p>
+      </div>
+      <div class="aside-foot"><span>EMPLOYEE DIRECTORY</span><span>01 / PEOPLE OPERATIONS</span></div>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-panel">
+        <div class="brand auth-mobile-brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9l8-5 8 5v10M8 19v-6h8v6M4 9l8 5 8-5"/></svg></span>fieldwork</div>
+        <h2 id="authTitle">Welcome back</h2>
+        <p class="auth-intro" id="authIntro">Sign in with your registered account to continue.</p>
+        <div class="mode-switch" role="tablist" aria-label="Account access">
+          <button type="button" role="tab" id="loginTab" aria-selected="true">Log in</button>
+          <button type="button" role="tab" id="registerTab" aria-selected="false">Create account</button>
+        </div>
+        <form id="authForm">
+          <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" maxlength="255" required placeholder="Your username"></div>
+          <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="255" required placeholder="Your password"></div>
+          <button class="primary-btn" type="submit"><span id="authButtonText">Log in</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <p class="message" id="authMessage" role="status" aria-live="polite"></p>
+        </form>
+        <p class="auth-note" id="authNote">Access is limited to registered accounts. New here? Create an account first.</p>
+      </div>
+    </main>
+  </section>
+
+  <main class="dashboard" id="dashboard" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9l8-5 8 5v10M8 19v-6h8v6M4 9l8 5 8-5"/></svg></span>fieldwork</div>
+      <div class="account"><div class="account-name"><span class="avatar" id="userAvatar">U</span><span id="accountName">User</span></div><button class="text-btn" id="logoutBtn" type="button" title="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Log out</span></button></div>
+    </header>
+    <section class="content">
+      <div class="page-heading">
+        <div><p class="kicker">People operations / Directory</p><h1>Employees</h1><p>A practical home for your team's details.</p></div>
+        <button class="add-btn" id="addEmployeeBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add employee</button>
+      </div>
+      <div class="summary"><span class="summary-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m3-3h-6"/></svg></span><div class="summary-text"><strong id="employeeCount">0</strong><span>team members in your directory</span></div></div>
+      <section class="directory" aria-label="Employee directory">
+        <div class="directory-head"><span class="directory-title">Team directory</span><label class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="searchInput" type="search" placeholder="Search employees" aria-label="Search employees"></label></div>
+        <div class="table-wrap"><table><thead><tr><th>Employee</th><th>Email</th><th>Position</th><th>Salary</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="employeeRows"></tbody></table><div class="empty-state loading" id="emptyState"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></div><strong>Loading your directory</strong><span>Please wait a moment.</span></div></div>
+        <footer class="table-footer"><span id="resultCount">Loading</span><span>PRIVATE WORKSPACE</span></footer>
+      </section>
+      <p class="message" id="dashboardMessage" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <div id="modalRoot"></div>
+  <div id="toastRoot" aria-live="polite"></div>
+
+  <script>
+    const authView = document.querySelector('#authView');
+    const dashboard = document.querySelector('#dashboard');
+    const authForm = document.querySelector('#authForm');
+    const authMessage = document.querySelector('#authMessage');
+    const usernameInput = document.querySelector('#username');
+    const passwordInput = document.querySelector('#password');
+    const employeeRows = document.querySelector('#employeeRows');
+    const emptyState = document.querySelector('#emptyState');
+    const modalRoot = document.querySelector('#modalRoot');
+    const toastRoot = document.querySelector('#toastRoot');
+    let mode = 'login';
+    let credentials = null;
+    let employees = [];
+
+    const icons = {
+      edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></svg>',
+      trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>',
+      person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>'
+    };
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const registering = mode === 'register';
+      document.querySelector('#loginTab').setAttribute('aria-selected', String(!registering));
+      document.querySelector('#registerTab').setAttribute('aria-selected', String(registering));
+      document.querySelector('#authTitle').textContent = registering ? 'Create your account' : 'Welcome back';
+      document.querySelector('#authIntro').textContent = registering ? 'Register to open your private employee directory.' : 'Sign in with your registered account to continue.';
+      document.querySelector('#authButtonText').textContent = registering ? 'Create account' : 'Log in';
+      document.querySelector('#authNote').textContent = registering ? 'Your account will be registered in the application database.' : 'Access is limited to registered accounts. New here? Create an account first.';
+      passwordInput.autocomplete = registering ? 'new-password' : 'current-password';
+      authMessage.textContent = '';
+      authMessage.classList.remove('success');
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    }
+
+    async function request(path, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+      if (credentials) headers.set('Authorization', `Basic ${btoa(`${credentials.username}:${credentials.password}`)}`);
+      const response = await fetch(path, { ...options, headers });
+      if (response.status === 401) {
+        showAuth('Your session could not be verified. Please sign in again.');
+        throw new Error('Invalid credentials');
+      }
+      if (!response.ok) {
+        let detail = `Request failed (${response.status})`;
+        try { detail = (await response.json()).detail || detail; } catch {}
+        throw new Error(detail);
+      }
+      if (response.status === 204) return null;
+      return response.json();
+    }
+
+    function showAuth(message = '') {
+      credentials = null;
+      dashboard.hidden = true;
+      authView.hidden = false;
+      authMessage.textContent = message;
+      authMessage.classList.remove('success');
+      passwordInput.value = '';
+    }
+
+    function showDashboard(username) {
+      authView.hidden = true;
+      dashboard.hidden = false;
+      document.querySelector('#accountName').textContent = username;
+      document.querySelector('#userAvatar').textContent = username.slice(0, 1);
+      loadEmployees();
+    }
+
+    function setLoading(message) {
+      emptyState.hidden = false;
+      emptyState.classList.add('loading');
+      emptyState.innerHTML = `<div class="empty-icon">${icons.person}</div><strong>${escapeHtml(message)}</strong><span>Please wait a moment.</span>`;
+    }
+
+    function renderEmployees() {
+      const query = document.querySelector('#searchInput').value.trim().toLowerCase();
+      const filtered = employees.filter(employee => [employee.name, employee.email, employee.position].some(value => value.toLowerCase().includes(query)));
+      document.querySelector('#employeeCount').textContent = employees.length;
+      document.querySelector('#resultCount').textContent = `${filtered.length} ${filtered.length === 1 ? 'RESULT' : 'RESULTS'}`;
+      employeeRows.innerHTML = filtered.map(employee => `
+        <tr>
+          <td><div class="employee-name"><span class="employee-initial">${escapeHtml(employee.name.split(/\s+/).map(part => part[0] || '').slice(0, 2).join(''))}</span>${escapeHtml(employee.name)}</div></td>
+          <td>${escapeHtml(employee.email)}</td><td>${escapeHtml(employee.position)}</td>
+          <td class="salary">${Number(employee.salary).toLocaleString(undefined, { style: 'currency', currency: 'USD' })}</td>
+          <td><div class="row-actions"><button class="icon-btn" type="button" data-action="edit" data-id="${employee.id}" title="Edit ${escapeHtml(employee.name)}" aria-label="Edit ${escapeHtml(employee.name)}">${icons.edit}</button><button class="icon-btn delete" type="button" data-action="delete" data-id="${employee.id}" title="Delete ${escapeHtml(employee.name)}" aria-label="Delete ${escapeHtml(employee.name)}">${icons.trash}</button></div></td>
+        </tr>`).join('');
+      if (filtered.length) {
+        emptyState.hidden = true;
+      } else {
+        emptyState.hidden = false;
+        emptyState.classList.remove('loading');
+        const isSearch = Boolean(query) && employees.length > 0;
+        emptyState.innerHTML = `<div class="empty-icon">${icons.person}</div><strong>${isSearch ? 'No matching employees' : 'Your directory is empty'}</strong><span>${isSearch ? 'Try another name, email, or position.' : 'Add your first employee to get started.'}</span>`;
+      }
+    }
+
+    async function loadEmployees() {
+      setLoading('Loading your directory');
+      try {
+        employees = await request('/employees/');
+        renderEmployees();
+      } catch (error) {
+        if (error.message !== 'Invalid credentials') showToast(error.message, true);
+      }
+    }
+
+    function showToast(message, isError = false) {
+      toastRoot.innerHTML = `<div class="toast${isError ? ' error' : ''}" role="status">${escapeHtml(message)}</div>`;
+      window.setTimeout(() => { toastRoot.innerHTML = ''; }, 3400);
+    }
+
+    function openEmployeeModal(employee = null) {
+      const editing = Boolean(employee);
+      modalRoot.innerHTML = `
+        <div class="overlay" id="modalOverlay">
+          <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-head"><div><h2 id="modalTitle">${editing ? 'Edit employee' : 'Add employee'}</h2><p>${editing ? 'Update this team member’s details.' : 'Add a new person to the directory.'}</p></div><button class="close-btn" id="closeModal" type="button" aria-label="Close">${icons.trash.replace('M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3', 'M18 6 6 18M6 6l12 12')}</button></div>
+            <form id="employeeForm">
+              <div class="form-grid">
+                <div class="field"><label for="employeeName">Full name</label><input id="employeeName" name="name" required maxlength="255" value="${escapeHtml(employee?.name || '')}" placeholder="e.g. Alex Morgan"></div>
+                <div class="field"><label for="employeePosition">Position</label><input id="employeePosition" name="position" required maxlength="255" value="${escapeHtml(employee?.position || '')}" placeholder="e.g. Product designer"></div>
+                <div class="field"><label for="employeeEmail">Email</label><input id="employeeEmail" name="email" type="email" required maxlength="255" value="${escapeHtml(employee?.email || '')}" placeholder="name@company.com"></div>
+                <div class="field"><label for="employeeSalary">Annual salary</label><input id="employeeSalary" name="salary" type="number" min="0" step="0.01" required value="${escapeHtml(employee?.salary ?? '')}" placeholder="75000.00"></div>
+              </div>
+              <p class="message" id="employeeFormMessage" role="status"></p>
+              <div class="modal-actions"><button class="text-btn" id="cancelModal" type="button">Cancel</button><button class="add-btn" type="submit">${editing ? 'Save changes' : 'Add employee'}</button></div>
+            </form>
+          </section>
+        </div>`;
+      document.querySelector('#closeModal').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+      document.querySelector('#closeModal').addEventListener('click', closeModal);
+      document.querySelector('#cancelModal').addEventListener('click', closeModal);
+      document.querySelector('#modalOverlay').addEventListener('click', event => { if (event.target.id === 'modalOverlay') closeModal(); });
+      document.querySelector('#employeeForm').addEventListener('submit', event => saveEmployee(event, employee));
+      document.querySelector('#employeeName').focus();
+    }
+
+    function closeModal() { modalRoot.innerHTML = ''; }
+
+    async function saveEmployee(event, employee) {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const data = Object.fromEntries(form.entries());
+      data.salary = Number(data.salary).toFixed(2);
+      const message = document.querySelector('#employeeFormMessage');
+      const submit = event.currentTarget.querySelector('[type="submit"]');
+      submit.disabled = true;
+      try {
+        if (employee) await request(`/employees/${employee.id}`, { method: 'PUT', body: JSON.stringify(data) });
+        else await request('/employees/', { method: 'POST', body: JSON.stringify(data) });
+        closeModal();
+        showToast(employee ? 'Employee details updated.' : 'Employee added to the directory.');
+        await loadEmployees();
+      } catch (error) {
+        message.textContent = error.message;
+        submit.disabled = false;
+      }
+    }
+
+    async function deleteEmployee(employee) {
+      if (!window.confirm(`Remove ${employee.name} from the employee directory?`)) return;
+      try {
+        await request(`/employees/${employee.id}`, { method: 'DELETE' });
+        showToast('Employee removed from the directory.');
+        await loadEmployees();
+      } catch (error) { showToast(error.message, true); }
+    }
+
+    document.querySelector('#loginTab').addEventListener('click', () => setMode('login'));
+    document.querySelector('#registerTab').addEventListener('click', () => setMode('register'));
+    authForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+      authMessage.textContent = '';
+      const submit = authForm.querySelector('[type="submit"]');
+      submit.disabled = true;
+      try {
+        if (mode === 'register') {
+          await request('/auth/register', { method: 'POST', body: JSON.stringify({ username, password }) });
+          setMode('login');
+          usernameInput.value = username;
+          passwordInput.value = '';
+          authMessage.textContent = 'Account created. Sign in with your new credentials.';
+          authMessage.classList.add('success');
+          passwordInput.focus();
+        } else {
+          credentials = { username, password };
+          await request('/auth/login', { method: 'POST' });
+          authMessage.textContent = '';
+          showDashboard(username);
+        }
+      } catch (error) {
+        credentials = null;
+        authMessage.textContent = mode === 'login' && error.message === 'Invalid credentials' ? 'That account was not found or the password is incorrect. Create an account first if you are new.' : error.message;
+      } finally { submit.disabled = false; }
+    });
+    document.querySelector('#addEmployeeBtn').addEventListener('click', () => openEmployeeModal());
+    document.querySelector('#searchInput').addEventListener('input', renderEmployees);
+    document.querySelector('#employeeRows').addEventListener('click', event => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const employee = employees.find(item => item.id === Number(button.dataset.id));
+      if (!employee) return;
+      if (button.dataset.action === 'edit') openEmployeeModal(employee);
+      if (button.dataset.action === 'delete') deleteEmployee(employee);
+    });
+    document.querySelector('#logoutBtn').addEventListener('click', () => {
+      showAuth();
+      setMode('login');
+      usernameInput.value = '';
+    });
+  </script>
+</body>
+</html>

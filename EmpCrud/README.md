@@ -1,6 +1,6 @@
 # Employee CRUD API
 
-FastAPI and MySQL employee API using HTTP Basic authentication. Passwords in the `users` table are stored and checked as plaintext, as requested. This is insecure: use only for development or a controlled demonstration, and use HTTPS to prevent credentials being sent over the network in cleartext.
+FastAPI and MySQL employee directory with a browser interface and HTTP Basic authentication. Open `http://127.0.0.1:8000/` to register an account, sign in, and manage employees. Only accounts registered in the `users` table can sign in. Passwords are stored and checked as plaintext, which is insecure; use only for development or a controlled demonstration, and use HTTPS to protect credentials in transit.
 
 ## Setup
 
@@ -20,7 +20,7 @@ FastAPI and MySQL employee API using HTTP Basic authentication. Passwords in the
    uvicorn main:app --reload
    ```
 
-4. The application creates the `users` and `employees` tables on startup. Add a user with your MySQL client, replacing the example credentials:
+4. The application creates the `users` and `employees` tables on startup. Register the first user from the web interface, or add one with your MySQL client, replacing the example credentials:
 
    ```sql
    USE employee_db;
@@ -35,6 +35,8 @@ Interactive documentation is available at `http://127.0.0.1:8000/docs`. Use its 
 
 | Method | Path | Description |
 | --- | --- | --- |
+| POST | `/auth/register` | Register a username and password |
+| POST | `/auth/login` | Verify registered account credentials |
 | POST | `/employees/` | Create an employee |
 | GET | `/employees/` | List employees |
 | GET | `/employees/{id}` | Get an employee |

@@ -9,8 +9,10 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Respons
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Numeric, String, create_engine, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+from fastapi.staticfiles import StaticFiles
 
 load_dotenv()
 
@@ -59,6 +61,11 @@ class EmployeeOutput(EmployeeInput):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+
+
+class UserInput(BaseModel):
+    username: str = Field(min_length=1, max_length=255)
+    password: str = Field(min_length=1, max_length=255)
 
 
 def get_db():
@@ -111,7 +118,26 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Employee CRUD API", lifespan=lifespan)
+auth = APIRouter(prefix="/auth", tags=["authentication"])
 employees = APIRouter(prefix="/employees", tags=["employees"], dependencies=[Depends(authenticate)])
+
+
+@auth.post("/register", status_code=status.HTTP_201_CREATED)
+def register_user(data: UserInput, db: Database):
+    user = User(**data.model_dump())
+    db.add(user)
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Username is already registered") from error
+    return {"username": user.username}
+
+
+@auth.post("/login")
+def login_user(credentials: Annotated[HTTPBasicCredentials | None, Depends(security)], db: Database):
+    authenticate(credentials, db)
+    return {"username": credentials.username}
 
 
 def get_employee(employee_id: int, db: Session) -> Employee:
@@ -159,3 +185,5 @@ def delete_employee(employee_id: int, db: Database):
 
 
 app.include_router(employees)
+app.include_router(auth)
+app.mount("/", StaticFiles(directory="static", html=True), name="frontend")
